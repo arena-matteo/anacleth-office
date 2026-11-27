@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0",
+  "task_id": "office-suite-kb",
+  "handoff_id": "office-suite-kb.report.S12.r1",
+  "revision": 1,
+  "created_at": "2026-11-16T11:08:52Z",
+  "stage": "report",
+  "producer": "Executor",
+  "consumer": "Executor",
+  "predecessor": {
+    "path": "WORKFLOW_HANDOFFS/office-suite-kb/plan.r1.approved.json",
+    "handoff_id": "office-suite-kb.plan.r1.approved",
+    "revision": 1,
+    "sha256": "6a5f01966022a02c56d8263eaf5514a7d5de94c3d8196776af73c9457aeb9f15"
+  },
+  "intent": {
+    "objective": "Produce the indexed, self-contained Markdown knowledge base under kb/ specifying features, user tasks and screen layout of the offline portable office suite Grid/Page/Deck, exactly as required by SOURCE_PROMPT.md; research and specification only, no application code.",
+    "task_class": "substantial"
+  },
+  "scope": {
+    "allowed_paths": [
+      "kb",
+      "WORKFLOW_HANDOFFS/office-suite-kb"
+    ],
+    "exclusions": [
+      "Application code of any kind",
+      "Choosing a tech stack or library",
+      "Resolving open decisions inside kb/",
+      "Modifying agents/, instructions/, skills/, README.md, project-context.example.md",
+      "Copying documentation prose, screenshots, icons or ribbon artwork",
+      "Installing anything except the validator runtime if authorised (H2)"
+    ],
+    "constraints": [
+      "Fully offline product: no cloud, account, telemetry, network calls, co-authoring or AI features in any MVP/V1/V2 item",
+      "Sources limited to Microsoft Support/Learn, ECMA-376 / ISO/IEC 29500, OASIS OpenFormula, LibreOffice Help (cross-check); unverified claims tagged [UNVERIFIED]",
+      "Working names Grid, Page, Deck; Microsoft names only for compatibility/reference behaviour",
+      "Excel 365 is the behaviour baseline",
+      "Every kb file: YAML front matter (id, title, app, tiers_present, related_files, sources_count), <= 800 lines, ends with ## Sources",
+      "Stable unique feature IDs <APP>-<AREA>-<NNN>; cross-references by ID only",
+      "If web access is unavailable, stop BLOCKED; never write from memory",
+      "Executor executes S00 only after the human approval statement grants H1 and H2; H3 governs session cadence (default: one step per session)"
+    ]
+  },
+  "context": {
+    "facts": [],
+    "assumptions": [
+      "[ASSUMPTION] Function files over 800 lines split into <category>-N.md parts (THINK §3B)",
+      "[ASSUMPTION] dynamic-array-and-lambda.md is a cross-reference file with no canonical entries (THINK §3C)",
+      "[ASSUMPTION] Cube, Web and Add-in/Automation functions are listed by name as OUT in 01_scope-glossary.md, no separate files (THINK §3D)",
+      "[ASSUMPTION] Page files use 200_-210_ and Deck files 300_-308_ prefixes (THINK §3E)",
+      "KB language English; native format OOXML with ODF secondary; Excel 365 baseline (from SOURCE_PROMPT Assumptions)"
+    ],
+    "blocking_unknowns": []
+  },
+  "artifacts": [
+    {
+      "id": "PLAN",
+      "path": "WORKFLOW_HANDOFFS/office-suite-kb/plan.r1.approved.json",
+      "purpose": "Approved plan executed",
+      "sha256": "6a5f01966022a02c56d8263eaf5514a7d5de94c3d8196776af73c9457aeb9f15"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "condition": "Every file in the kb/ tree (per PLAN.md § Output tree) exists with valid YAML front matter (id, title, app, tiers_present, related_files, sources_count); 00_INDEX.md links every file and lists every feature ID.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run TREE-CHECK and INDEX-CHECK from PLAN.md § Global checks.",
+        "expected_result": "TREE-CHECK prints no missing file; INDEX-CHECK prints no unlisted ID or unlinked file."
+      }
+    },
+    {
+      "id": "AC2",
+      "condition": "Each function category file (or its parts) covers every function in the official Microsoft category list and states the official count in its header.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run FUNCTION-CHECK on every file in kb/10_grid/14_functions/ and compare category_total to the official list URL cited in each header.",
+        "expected_result": "Every heading count equals function_count; per-category sums equal category_total equals official count."
+      }
+    },
+    {
+      "id": "AC3",
+      "condition": "Every feature and function has a tier (MVP, V1, V2, OUT with reason) and no MVP item depends on a non-MVP item.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run TIER-CHECK and MVP-CLOSURE-CHECK from PLAN.md § Global checks.",
+        "expected_result": "TIER-CHECK counts match; MVP-CLOSURE-CHECK prints nothing."
+      }
+    },
+    {
+      "id": "AC4",
+      "condition": "kb/90_handoff/feature-matrix.md has exactly one row per feature ID defined across all kb files.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run MATRIX-COUNT-CHECK from PLAN.md § Global checks.",
+        "expected_result": "The two counts printed are equal and the diff of ID sets is empty."
+      }
+    },
+    {
+      "id": "AC5",
+      "condition": "No verbatim copying of source documentation; every unverified claim is tagged [UNVERIFIED].",
+      "verification": {
+        "kind": "observation",
+        "instruction": "[REQUIRES HUMAN REVIEW] Executor spot-checks at least 5 entries per file against their cited source and confirms paraphrase; human reviewer samples the result. `grep -rn '\\[UNVERIFIED\\]' kb` lists the tagged claims.",
+        "expected_result": "No sampled sentence is a verbatim copy; unverified claims are tagged and listed in the final reply."
+      }
+    },
+    {
+      "id": "AC6",
+      "condition": "kb/ contains no application code, no stack choice, and no silently resolved open decision.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run NO-CODE-CHECK from PLAN.md § Global checks and confirm every decision in open-questions.md is phrased as an open question with options, not a choice.",
+        "expected_result": "NO-CODE-CHECK prints nothing; open-questions.md entries each list options and an owner, with status OPEN."
+      }
+    },
+    {
+      "id": "AC7",
+      "condition": "Every kb file ends with a ## Sources section listing URLs from the authorised domains; sources_count matches.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run SOURCES-CHECK from PLAN.md § Global checks.",
+        "expected_result": "No file missing Sources; no URL outside the authorised domain list; counts match."
+      }
+    },
+    {
+      "id": "AC8",
+      "condition": "Every kb file is at most 800 lines and every entry follows the prompt's feature or function schema.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run `find kb -name '*.md' -exec wc -l {} + | awk '$2!=\"total\" && $1>800'` plus the FEATURE-CHECK/FUNCTION-CHECK field counts.",
+        "expected_result": "No file over 800 lines; all field counts equal entry counts."
+      }
+    },
+    {
+      "id": "AC9",
+      "condition": "kb/90_handoff/open-questions.md contains at least: target stack, formula engine strategy (in-house vs library, license compatibility), OOXML fidelity target, rendering engine for documents/slides, portable-mode storage location, localized function names, licensing of bundled fonts, final UI language.",
+      "verification": {
+        "kind": "command",
+        "instruction": "`grep -ciE '^### OQ-[0-9]{3} — ' kb/90_handoff/open-questions.md` and grep each mandatory topic keyword (stack, formula engine, fidelity, rendering, portable, locali[sz]ed function, font licens, UI language).",
+        "expected_result": ">= 8 OQ entries; every mandatory keyword found."
+      }
+    },
+    {
+      "id": "AC10",
+      "condition": "Each app's ui-layout file has a textual description plus ASCII wireframes of the main window, ribbon tab structure and required dialogs/panes, with MVP elements marked.",
+      "verification": {
+        "kind": "command",
+        "instruction": "`grep -cE '^#### Wireframe: ' <ui-layout file>` and grep the required wireframe titles (Grid: Main window, Ribbon, Format Cells, Insert Function, Conditional Formatting manager; Page: Main window, Ribbon, Paragraph, Styles pane; Deck: Main window, Ribbon, Slide sorter, Presenter view); `grep -c '\\[MVP\\]'` > 0.",
+        "expected_result": "All required wireframe titles present in ```text blocks; MVP markers present."
+      }
+    },
+    {
+      "id": "AC11",
+      "condition": "Web access to the authoritative sources is verified before any kb file is written, and the final reply follows the prompt's Expected response format.",
+      "verification": {
+        "kind": "observation",
+        "instruction": "S00 records HTTP reachability of each source domain in sources-preflight.md; S47 final reply contains only: file tree with line counts, coverage table, [UNVERIFIED] list, pointer to open-questions.md.",
+        "expected_result": "All source domains reachable (else BLOCKED and stop); final reply has exactly the 4 required parts."
+      }
+    }
+  ],
+  "approval": {
+    "status": "pending",
+    "evidence": null
+  },
+  "payload": {
+    "plan_ref": "PLAN",
+    "step_id": "S12",
+    "status": "PASS",
+    "changed_paths": [
+      "kb/10_grid/14_functions/information.md"
+    ],
+    "results": [
+      {
+        "criterion_ref": "AC1",
+        "status": "PASS",
+        "evidence": "information.md exists with valid front matter (kbcheck PASS)."
+      },
+      {
+        "criterion_ref": "AC2",
+        "status": "PASS",
+        "evidence": "22 headings = category_total 22 = official list; NAMES-MATCH."
+      },
+      {
+        "criterion_ref": "AC3",
+        "status": "PASS",
+        "evidence": "All 22 tiered; STOCKHISTORY OUT (online data service) with reason."
+      },
+      {
+        "criterion_ref": "AC5",
+        "status": "PASS",
+        "evidence": "Spot-checked CELL, ERROR.TYPE, IS functions, N, TYPE vs pages: paraphrased; examples own, 21 recomputed in LibreOffice, ISOMITTED hand-derived; OpenFormula N/T verified in ODF 1.3 Part 4."
+      },
+      {
+        "criterion_ref": "AC6",
+        "status": "PASS",
+        "evidence": "No code fences/stack wording; INFO platform values deferred to OQ."
+      },
+      {
+        "criterion_ref": "AC7",
+        "status": "PASS",
+        "evidence": "17 URLs fetched (urlcheck clean)."
+      },
+      {
+        "criterion_ref": "AC8",
+        "status": "PASS",
+        "evidence": "File < 800 lines; 12 fields per entry (kbcheck PASS)."
+      }
+    ],
+    "next_step": "S13"
+  },
+  "next_action": "Continue with S13 (H3: same session)"
+}

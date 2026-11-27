@@ -1,0 +1,1337 @@
+{
+  "schema_version": "1.0",
+  "task_id": "office-suite-kb",
+  "handoff_id": "office-suite-kb.plan.r1",
+  "revision": 1,
+  "created_at": "2026-11-16T10:02:23Z",
+  "stage": "plan",
+  "producer": "Planner",
+  "consumer": "Executor",
+  "predecessor": null,
+  "intent": {
+    "objective": "Produce the indexed, self-contained Markdown knowledge base under kb/ specifying features, user tasks and screen layout of the offline portable office suite Grid/Page/Deck, exactly as required by SOURCE_PROMPT.md; research and specification only, no application code.",
+    "task_class": "substantial"
+  },
+  "scope": {
+    "allowed_paths": [
+      "kb",
+      "WORKFLOW_HANDOFFS/office-suite-kb"
+    ],
+    "exclusions": [
+      "Application code of any kind",
+      "Choosing a tech stack or library",
+      "Resolving open decisions inside kb/",
+      "Modifying agents/, instructions/, skills/, README.md, project-context.example.md",
+      "Copying documentation prose, screenshots, icons or ribbon artwork",
+      "Installing anything except the validator runtime if authorised (H2)"
+    ],
+    "constraints": [
+      "Fully offline product: no cloud, account, telemetry, network calls, co-authoring or AI features in any MVP/V1/V2 item",
+      "Sources limited to Microsoft Support/Learn, ECMA-376 / ISO/IEC 29500, OASIS OpenFormula, LibreOffice Help (cross-check); unverified claims tagged [UNVERIFIED]",
+      "Working names Grid, Page, Deck; Microsoft names only for compatibility/reference behaviour",
+      "Excel 365 is the behaviour baseline",
+      "Every kb file: YAML front matter (id, title, app, tiers_present, related_files, sources_count), <= 800 lines, ends with ## Sources",
+      "Stable unique feature IDs <APP>-<AREA>-<NNN>; cross-references by ID only",
+      "If web access is unavailable, stop BLOCKED; never write from memory",
+      "Executor executes S00 only after the human approval statement grants H1 and H2; H3 governs session cadence (default: one step per session)"
+    ]
+  },
+  "context": {
+    "facts": [
+      {
+        "id": "F1",
+        "statement": "The user supplied the complete reviewed prompt; it enters directly at the Planner stage.",
+        "source_ref": "A1",
+        "locator": "whole file"
+      },
+      {
+        "id": "F2",
+        "statement": "jsonschema is not installed locally, so validate_handoff.py exits 2 (BLOCKED) until H2 is granted.",
+        "source_ref": "A2",
+        "locator": "§1 E3"
+      },
+      {
+        "id": "F3",
+        "statement": "Template routes external data via a user-invoked MCP Agent; direct Executor web access needs explicit authorisation (H1).",
+        "source_ref": "A6",
+        "locator": "Routing rule"
+      },
+      {
+        "id": "F4",
+        "statement": "Executor stops after each PASS; next step needs a fresh user-mediated invocation unless H3 authorises otherwise.",
+        "source_ref": "A5",
+        "locator": "Handoff Contracts item 4; Deterministic Validation"
+      }
+    ],
+    "assumptions": [
+      "[ASSUMPTION] Function files over 800 lines split into <category>-N.md parts (THINK §3B)",
+      "[ASSUMPTION] dynamic-array-and-lambda.md is a cross-reference file with no canonical entries (THINK §3C)",
+      "[ASSUMPTION] Cube, Web and Add-in/Automation functions are listed by name as OUT in 01_scope-glossary.md, no separate files (THINK §3D)",
+      "[ASSUMPTION] Page files use 200_-210_ and Deck files 300_-308_ prefixes (THINK §3E)",
+      "KB language English; native format OOXML with ODF secondary; Excel 365 baseline (from SOURCE_PROMPT Assumptions)"
+    ],
+    "blocking_unknowns": []
+  },
+  "artifacts": [
+    {
+      "id": "A1",
+      "path": "WORKFLOW_HANDOFFS/office-suite-kb/SOURCE_PROMPT.md",
+      "purpose": "Verbatim user prompt; authoritative requirements",
+      "sha256": "83c0ddd1dcd30a41f40b48aacaec203bcb7a7df57fd7737a517f7bcc82f76972"
+    },
+    {
+      "id": "A2",
+      "path": "WORKFLOW_HANDOFFS/office-suite-kb/THINK.md",
+      "purpose": "Decision record: evidence, options, chosen approach, open human decisions",
+      "sha256": "b437886e2e43b6d778172ea28af795fcbefbf8659e32fdf4baf6d4dacb4bd136"
+    },
+    {
+      "id": "A3",
+      "path": "WORKFLOW_HANDOFFS/office-suite-kb/PLAN.md",
+      "purpose": "Human-readable plan view incl. output tree, entry formats and global checks",
+      "sha256": "25015dab4b0a32d075a8778f1619ebb8a0f8d9766dadadf5f510085f467be9d1"
+    },
+    {
+      "id": "A4",
+      "path": "skills/agent-workflow/handoff.schema.json",
+      "purpose": "Canonical handoff schema",
+      "sha256": "31bd5ce50ec5463995d0223f2ff0fd6df531bfe6cdec86f91d0c6a328dd63fff"
+    },
+    {
+      "id": "A5",
+      "path": "skills/agent-workflow/SKILL.md",
+      "purpose": "Shared workflow contract",
+      "sha256": "9313be7ce7569df471422a2814a2319363132bcd2e188642d714b79f3e610144"
+    },
+    {
+      "id": "A6",
+      "path": "instructions/mcp-integration.instructions.md",
+      "purpose": "External data routing rules",
+      "sha256": "a07274b2ff6301e44be1f4ca3ae0244186b950f86b22a88d48f3e64eae467f8e"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "condition": "Every file in the kb/ tree (per PLAN.md § Output tree) exists with valid YAML front matter (id, title, app, tiers_present, related_files, sources_count); 00_INDEX.md links every file and lists every feature ID.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run TREE-CHECK and INDEX-CHECK from PLAN.md § Global checks.",
+        "expected_result": "TREE-CHECK prints no missing file; INDEX-CHECK prints no unlisted ID or unlinked file."
+      }
+    },
+    {
+      "id": "AC2",
+      "condition": "Each function category file (or its parts) covers every function in the official Microsoft category list and states the official count in its header.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run FUNCTION-CHECK on every file in kb/10_grid/14_functions/ and compare category_total to the official list URL cited in each header.",
+        "expected_result": "Every heading count equals function_count; per-category sums equal category_total equals official count."
+      }
+    },
+    {
+      "id": "AC3",
+      "condition": "Every feature and function has a tier (MVP, V1, V2, OUT with reason) and no MVP item depends on a non-MVP item.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run TIER-CHECK and MVP-CLOSURE-CHECK from PLAN.md § Global checks.",
+        "expected_result": "TIER-CHECK counts match; MVP-CLOSURE-CHECK prints nothing."
+      }
+    },
+    {
+      "id": "AC4",
+      "condition": "kb/90_handoff/feature-matrix.md has exactly one row per feature ID defined across all kb files.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run MATRIX-COUNT-CHECK from PLAN.md § Global checks.",
+        "expected_result": "The two counts printed are equal and the diff of ID sets is empty."
+      }
+    },
+    {
+      "id": "AC5",
+      "condition": "No verbatim copying of source documentation; every unverified claim is tagged [UNVERIFIED].",
+      "verification": {
+        "kind": "observation",
+        "instruction": "[REQUIRES HUMAN REVIEW] Executor spot-checks at least 5 entries per file against their cited source and confirms paraphrase; human reviewer samples the result. `grep -rn '\\[UNVERIFIED\\]' kb` lists the tagged claims.",
+        "expected_result": "No sampled sentence is a verbatim copy; unverified claims are tagged and listed in the final reply."
+      }
+    },
+    {
+      "id": "AC6",
+      "condition": "kb/ contains no application code, no stack choice, and no silently resolved open decision.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run NO-CODE-CHECK from PLAN.md § Global checks and confirm every decision in open-questions.md is phrased as an open question with options, not a choice.",
+        "expected_result": "NO-CODE-CHECK prints nothing; open-questions.md entries each list options and an owner, with status OPEN."
+      }
+    },
+    {
+      "id": "AC7",
+      "condition": "Every kb file ends with a ## Sources section listing URLs from the authorised domains; sources_count matches.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run SOURCES-CHECK from PLAN.md § Global checks.",
+        "expected_result": "No file missing Sources; no URL outside the authorised domain list; counts match."
+      }
+    },
+    {
+      "id": "AC8",
+      "condition": "Every kb file is at most 800 lines and every entry follows the prompt's feature or function schema.",
+      "verification": {
+        "kind": "command",
+        "instruction": "Run `find kb -name '*.md' -exec wc -l {} + | awk '$2!=\"total\" && $1>800'` plus the FEATURE-CHECK/FUNCTION-CHECK field counts.",
+        "expected_result": "No file over 800 lines; all field counts equal entry counts."
+      }
+    },
+    {
+      "id": "AC9",
+      "condition": "kb/90_handoff/open-questions.md contains at least: target stack, formula engine strategy (in-house vs library, license compatibility), OOXML fidelity target, rendering engine for documents/slides, portable-mode storage location, localized function names, licensing of bundled fonts, final UI language.",
+      "verification": {
+        "kind": "command",
+        "instruction": "`grep -ciE '^### OQ-[0-9]{3} — ' kb/90_handoff/open-questions.md` and grep each mandatory topic keyword (stack, formula engine, fidelity, rendering, portable, locali[sz]ed function, font licens, UI language).",
+        "expected_result": ">= 8 OQ entries; every mandatory keyword found."
+      }
+    },
+    {
+      "id": "AC10",
+      "condition": "Each app's ui-layout file has a textual description plus ASCII wireframes of the main window, ribbon tab structure and required dialogs/panes, with MVP elements marked.",
+      "verification": {
+        "kind": "command",
+        "instruction": "`grep -cE '^#### Wireframe: ' <ui-layout file>` and grep the required wireframe titles (Grid: Main window, Ribbon, Format Cells, Insert Function, Conditional Formatting manager; Page: Main window, Ribbon, Paragraph, Styles pane; Deck: Main window, Ribbon, Slide sorter, Presenter view); `grep -c '\\[MVP\\]'` > 0.",
+        "expected_result": "All required wireframe titles present in ```text blocks; MVP markers present."
+      }
+    },
+    {
+      "id": "AC11",
+      "condition": "Web access to the authoritative sources is verified before any kb file is written, and the final reply follows the prompt's Expected response format.",
+      "verification": {
+        "kind": "observation",
+        "instruction": "S00 records HTTP reachability of each source domain in sources-preflight.md; S47 final reply contains only: file tree with line counts, coverage table, [UNVERIFIED] list, pointer to open-questions.md.",
+        "expected_result": "All source domains reachable (else BLOCKED and stop); final reply has exactly the 4 required parts."
+      }
+    }
+  ],
+  "approval": {
+    "status": "pending",
+    "evidence": null
+  },
+  "payload": {
+    "summary": "48 strictly ordered atomic steps: S00 preflight; S01-S03 scope, shell, cross-cutting; S04-S16 formula engine and function categories; S17-S23 Grid features, UI, shortcuts; S24-S34 Page; S35-S43 Deck; S44 open questions; S45 feature matrix; S46 index; S47 whole-tree reconciliation and final reply.",
+    "decision_record": "A2",
+    "steps": [
+      {
+        "id": "S00",
+        "action": "Preflight: confirm the human approval grants H1 (direct web access) and H2 (jsonschema available); fetch one page from each authoritative source (support.microsoft.com function-by-category list, learn.microsoft.com, ecma-international.org ECMA-376, docs.oasis-open.org OpenFormula, help.libreoffice.org); record URL, date and result in sources-preflight.md. If any source is unreachable, stop BLOCKED without writing kb/.",
+        "paths": [
+          "WORKFLOW_HANDOFFS/office-suite-kb/sources-preflight.md"
+        ],
+        "depends_on": [],
+        "acceptance_refs": [
+          "AC11"
+        ],
+        "verification": {
+          "kind": "observation",
+          "instruction": "Read sources-preflight.md: one row per domain with URL, UTC timestamp, HTTP/result; confirm the validator PASS output for plan.r1.approved.json is pasted in.",
+          "expected_result": "All 5 domains reachable and validator PASS recorded; otherwise BLOCKED."
+        }
+      },
+      {
+        "id": "S01",
+        "action": "Write scope, out-of-scope list (incl. every Cube, Web and Add-in/Automation function by name, tier OUT with reason), glossary, tier definitions with the one-paragraph MVP rationale, the ID scheme and the AREA code registry for SHL/XCT/GRD/PAG/DCK, and the feature/function entry formats from PLAN.md § Entry formats.",
+        "paths": [
+          "kb/01_scope-glossary.md"
+        ],
+        "depends_on": [
+          "S00"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/01_scope-glossary.md: (1) `head -n1 kb/01_scope-glossary.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/01_scope-glossary.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/01_scope-glossary.md` <= 800; (3) `grep -c '^## Sources' kb/01_scope-glossary.md` prints 1 and `sed -n '/^## Sources/,$p' kb/01_scope-glossary.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/01_scope-glossary.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/01_scope-glossary.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/01_scope-glossary.md` = N >= 0; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/01_scope-glossary.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/01_scope-glossary.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S02",
+        "action": "Write launcher (Grid/Page/Deck picker), recent files, settings, portable storage layout features (SHL-*).",
+        "paths": [
+          "kb/02_launcher-and-shell.md"
+        ],
+        "depends_on": [
+          "S01"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/02_launcher-and-shell.md: (1) `head -n1 kb/02_launcher-and-shell.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/02_launcher-and-shell.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/02_launcher-and-shell.md` <= 800; (3) `grep -c '^## Sources' kb/02_launcher-and-shell.md` prints 1 and `sed -n '/^## Sources/,$p' kb/02_launcher-and-shell.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/02_launcher-and-shell.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/02_launcher-and-shell.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/02_launcher-and-shell.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/02_launcher-and-shell.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/02_launcher-and-shell.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S03",
+        "action": "Write cross-cutting features (XCT-*): undo/redo, clipboard across apps, print + PDF export, autosave/crash recovery, i18n/locale incl. decimal separators and localized function names (e.g. SOMMA vs SUM), accessibility, fonts; stack implications as Planner notes.",
+        "paths": [
+          "kb/40_cross-cutting.md"
+        ],
+        "depends_on": [
+          "S01"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/40_cross-cutting.md: (1) `head -n1 kb/40_cross-cutting.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/40_cross-cutting.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/40_cross-cutting.md` <= 800; (3) `grep -c '^## Sources' kb/40_cross-cutting.md` prints 1 and `sed -n '/^## Sources/,$p' kb/40_cross-cutting.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/40_cross-cutting.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/40_cross-cutting.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/40_cross-cutting.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/40_cross-cutting.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/40_cross-cutting.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S04",
+        "action": "Write formula engine features (GRD-FX-*): grammar, operators and precedence, A1/R1C1, relative/absolute/mixed, 3D refs, named ranges, structured refs, all 9 error values, implicit intersection, dynamic arrays/spill, recalculation and dependency graph, volatility, circular refs/iterative calc, 1900 vs 1904 date systems and 1900 leap-year bug; split into 13_formula-engine-N.md parts if > 800 lines.",
+        "paths": [
+          "kb/10_grid/13_formula-engine.md"
+        ],
+        "depends_on": [
+          "S03"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/13_formula-engine.md: (1) `head -n1 kb/10_grid/13_formula-engine.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/13_formula-engine.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/13_formula-engine.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/13_formula-engine.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/13_formula-engine.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/13_formula-engine.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/13_formula-engine.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/10_grid/13_formula-engine.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/10_grid/13_formula-engine.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/10_grid/13_formula-engine.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S05",
+        "action": "Write the math-trig function file(s) in kb/10_grid/14_functions/: math-trig.md, or math-trig-1.md, math-trig-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S04"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/math-trig*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S06",
+        "action": "Write the statistical function file(s) in kb/10_grid/14_functions/: statistical.md, or statistical-1.md, statistical-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S05"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/statistical*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S07",
+        "action": "Write the logical function file(s) in kb/10_grid/14_functions/: logical.md, or logical-1.md, logical-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S06"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/logical*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S08",
+        "action": "Write the text function file(s) in kb/10_grid/14_functions/: text.md, or text-1.md, text-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S07"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/text*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S09",
+        "action": "Write the date-time function file(s) in kb/10_grid/14_functions/: date-time.md, or date-time-1.md, date-time-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S08"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/date-time*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S10",
+        "action": "Write the lookup-reference function file(s) in kb/10_grid/14_functions/: lookup-reference.md, or lookup-reference-1.md, lookup-reference-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S09"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/lookup-reference*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S11",
+        "action": "Write the financial function file(s) in kb/10_grid/14_functions/: financial.md, or financial-1.md, financial-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S10"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/financial*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S12",
+        "action": "Write the information function file(s) in kb/10_grid/14_functions/: information.md, or information-1.md, information-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S11"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/information*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S13",
+        "action": "Write the engineering function file(s) in kb/10_grid/14_functions/: engineering.md, or engineering-1.md, engineering-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S12"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/engineering*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S14",
+        "action": "Write the database function file(s) in kb/10_grid/14_functions/: database.md, or database-1.md, database-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S13"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/database*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S15",
+        "action": "Write the compatibility function file(s) in kb/10_grid/14_functions/: compatibility.md, or compatibility-1.md, compatibility-2.md, ... when over 800 lines; one entry per function in the official Microsoft category list (verify count against the list URL); entries per PLAN.md § Entry formats; create no other file in the directory.",
+        "paths": [
+          "kb/10_grid/14_functions"
+        ],
+        "depends_on": [
+          "S14"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "For every file matching kb/10_grid/14_functions/compatibility*.md: STD-FILE-CHECK; FUNCTION-CHECK: `grep -c '^### ' <file>` equals front-matter function_count; each of the 12 field labels (Category, Syntax, Arguments, Returns, Semantics, Errors, Array/spill, Volatile, Introduced, OpenFormula, Example, Tier) counted with `grep -c '^- \\*\\*<label>:\\*\\*'` equals function_count; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)'` equals function_count; sum of function_count over all parts equals category_total, and category_total equals the count of the official Microsoft per-category list cited (URL) in the file header.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S16",
+        "action": "Write the dynamic-array-and-lambda cross-reference file: function_count 0, category_total 0 with explanation; table of dynamic-array and LAMBDA-family function names with canonical file; shared spill/lambda semantics citing GRD-FX IDs.",
+        "paths": [
+          "kb/10_grid/14_functions/dynamic-array-and-lambda.md"
+        ],
+        "depends_on": [
+          "S15"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/14_functions/dynamic-array-and-lambda.md: (1) `head -n1 kb/10_grid/14_functions/dynamic-array-and-lambda.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/14_functions/dynamic-array-and-lambda.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/14_functions/dynamic-array-and-lambda.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/14_functions/dynamic-array-and-lambda.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/14_functions/dynamic-array-and-lambda.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/14_functions/dynamic-array-and-lambda.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/14_functions/dynamic-array-and-lambda.md` prints nothing. Plus: every function named in its table has a `### NAME` heading in the canonical file it cites.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S17",
+        "action": "Write kb/10_grid/11_cell-model-data-entry.md: value types, data entry, autofill, fill series, number formats, paste special (GRD-CEL-*).",
+        "paths": [
+          "kb/10_grid/11_cell-model-data-entry.md"
+        ],
+        "depends_on": [
+          "S16"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/11_cell-model-data-entry.md: (1) `head -n1 kb/10_grid/11_cell-model-data-entry.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/11_cell-model-data-entry.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/11_cell-model-data-entry.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/11_cell-model-data-entry.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/11_cell-model-data-entry.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/11_cell-model-data-entry.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/11_cell-model-data-entry.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/10_grid/11_cell-model-data-entry.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/10_grid/11_cell-model-data-entry.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/10_grid/11_cell-model-data-entry.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S18",
+        "action": "Write kb/10_grid/12_formatting.md: cell/row/column formatting, styles, conditional formatting (GRD-FMT-*).",
+        "paths": [
+          "kb/10_grid/12_formatting.md"
+        ],
+        "depends_on": [
+          "S17"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/12_formatting.md: (1) `head -n1 kb/10_grid/12_formatting.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/12_formatting.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/12_formatting.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/12_formatting.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/12_formatting.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/12_formatting.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/12_formatting.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/10_grid/12_formatting.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/10_grid/12_formatting.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/10_grid/12_formatting.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S19",
+        "action": "Write kb/10_grid/15_data-tools.md: sort, autofilter, tables, data validation, find/replace, remove duplicates, text-to-columns, freeze panes, grouping/outline, pivot tables tiered separately (GRD-DAT-*, GRD-PVT-*).",
+        "paths": [
+          "kb/10_grid/15_data-tools.md"
+        ],
+        "depends_on": [
+          "S18"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/15_data-tools.md: (1) `head -n1 kb/10_grid/15_data-tools.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/15_data-tools.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/15_data-tools.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/15_data-tools.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/15_data-tools.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/15_data-tools.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/15_data-tools.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/10_grid/15_data-tools.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/10_grid/15_data-tools.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/10_grid/15_data-tools.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S20",
+        "action": "Write kb/10_grid/16_charts.md: chart types, elements, data binding, sparklines (GRD-CHT-*).",
+        "paths": [
+          "kb/10_grid/16_charts.md"
+        ],
+        "depends_on": [
+          "S19"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/16_charts.md: (1) `head -n1 kb/10_grid/16_charts.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/16_charts.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/16_charts.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/16_charts.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/16_charts.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/16_charts.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/16_charts.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/10_grid/16_charts.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/10_grid/16_charts.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/10_grid/16_charts.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S21",
+        "action": "Write kb/10_grid/18_file-io.md: .xlsx/.csv/.ods read/write, preserved vs dropped content (GRD-IO-*).",
+        "paths": [
+          "kb/10_grid/18_file-io.md"
+        ],
+        "depends_on": [
+          "S20"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/18_file-io.md: (1) `head -n1 kb/10_grid/18_file-io.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/18_file-io.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/18_file-io.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/18_file-io.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/18_file-io.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/18_file-io.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/18_file-io.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/10_grid/18_file-io.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/10_grid/18_file-io.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/10_grid/18_file-io.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S22",
+        "action": "Write Grid UI layout (GRD-UI-*): ribbon tabs/groups, formula bar, name box, sheet tabs, status bar, panes, context menus; ASCII wireframes for Main window, Ribbon, Format Cells, Insert Function, Conditional Formatting manager; mark [MVP] elements; cite feature IDs from S04-S21.",
+        "paths": [
+          "kb/10_grid/10_ui-layout.md"
+        ],
+        "depends_on": [
+          "S21"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8",
+          "AC10"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/10_ui-layout.md: (1) `head -n1 kb/10_grid/10_ui-layout.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/10_ui-layout.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/10_ui-layout.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/10_ui-layout.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/10_ui-layout.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/10_ui-layout.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/10_ui-layout.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/10_grid/10_ui-layout.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/10_grid/10_ui-layout.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/10_grid/10_ui-layout.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S23",
+        "action": "Write Grid keyboard shortcuts (GRD-KEY-*), each mapped to the feature ID it triggers; platform variants (Windows/Linux vs macOS) from official shortcut docs.",
+        "paths": [
+          "kb/10_grid/17_shortcuts.md"
+        ],
+        "depends_on": [
+          "S22"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/10_grid/17_shortcuts.md: (1) `head -n1 kb/10_grid/17_shortcuts.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/10_grid/17_shortcuts.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/10_grid/17_shortcuts.md` <= 800; (3) `grep -c '^## Sources' kb/10_grid/17_shortcuts.md` prints 1 and `sed -n '/^## Sources/,$p' kb/10_grid/17_shortcuts.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/10_grid/17_shortcuts.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/10_grid/17_shortcuts.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/10_grid/17_shortcuts.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/10_grid/17_shortcuts.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/10_grid/17_shortcuts.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S24",
+        "action": "Write kb/20_page/201_text-and-paragraph.md: features PAG-TXT.",
+        "paths": [
+          "kb/20_page/201_text-and-paragraph.md"
+        ],
+        "depends_on": [
+          "S23"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/201_text-and-paragraph.md: (1) `head -n1 kb/20_page/201_text-and-paragraph.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/201_text-and-paragraph.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/201_text-and-paragraph.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/201_text-and-paragraph.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/201_text-and-paragraph.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/201_text-and-paragraph.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/201_text-and-paragraph.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/201_text-and-paragraph.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/201_text-and-paragraph.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/201_text-and-paragraph.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S25",
+        "action": "Write kb/20_page/202_styles.md: features PAG-STY.",
+        "paths": [
+          "kb/20_page/202_styles.md"
+        ],
+        "depends_on": [
+          "S24"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/202_styles.md: (1) `head -n1 kb/20_page/202_styles.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/202_styles.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/202_styles.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/202_styles.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/202_styles.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/202_styles.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/202_styles.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/202_styles.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/202_styles.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/202_styles.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S26",
+        "action": "Write kb/20_page/203_page-layout-sections.md: features PAG-LAY.",
+        "paths": [
+          "kb/20_page/203_page-layout-sections.md"
+        ],
+        "depends_on": [
+          "S25"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/203_page-layout-sections.md: (1) `head -n1 kb/20_page/203_page-layout-sections.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/203_page-layout-sections.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/203_page-layout-sections.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/203_page-layout-sections.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/203_page-layout-sections.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/203_page-layout-sections.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/203_page-layout-sections.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/203_page-layout-sections.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/203_page-layout-sections.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/203_page-layout-sections.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S27",
+        "action": "Write kb/20_page/204_tables.md: features PAG-TBL.",
+        "paths": [
+          "kb/20_page/204_tables.md"
+        ],
+        "depends_on": [
+          "S26"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/204_tables.md: (1) `head -n1 kb/20_page/204_tables.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/204_tables.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/204_tables.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/204_tables.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/204_tables.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/204_tables.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/204_tables.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/204_tables.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/204_tables.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/204_tables.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S28",
+        "action": "Write kb/20_page/205_images-shapes.md: features PAG-IMG.",
+        "paths": [
+          "kb/20_page/205_images-shapes.md"
+        ],
+        "depends_on": [
+          "S27"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/205_images-shapes.md: (1) `head -n1 kb/20_page/205_images-shapes.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/205_images-shapes.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/205_images-shapes.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/205_images-shapes.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/205_images-shapes.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/205_images-shapes.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/205_images-shapes.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/205_images-shapes.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/205_images-shapes.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/205_images-shapes.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S29",
+        "action": "Write kb/20_page/206_lists.md: features PAG-LST.",
+        "paths": [
+          "kb/20_page/206_lists.md"
+        ],
+        "depends_on": [
+          "S28"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/206_lists.md: (1) `head -n1 kb/20_page/206_lists.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/206_lists.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/206_lists.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/206_lists.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/206_lists.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/206_lists.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/206_lists.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/206_lists.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/206_lists.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/206_lists.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S30",
+        "action": "Write kb/20_page/207_references.md: features PAG-REF (TOC, footnotes, captions, fields).",
+        "paths": [
+          "kb/20_page/207_references.md"
+        ],
+        "depends_on": [
+          "S29"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/207_references.md: (1) `head -n1 kb/20_page/207_references.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/207_references.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/207_references.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/207_references.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/207_references.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/207_references.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/207_references.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/207_references.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/207_references.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/207_references.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S31",
+        "action": "Write kb/20_page/208_review.md: features PAG-REV (comments, track changes).",
+        "paths": [
+          "kb/20_page/208_review.md"
+        ],
+        "depends_on": [
+          "S30"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/208_review.md: (1) `head -n1 kb/20_page/208_review.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/208_review.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/208_review.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/208_review.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/208_review.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/208_review.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/208_review.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/208_review.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/208_review.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/208_review.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S32",
+        "action": "Write kb/20_page/210_file-io.md: features PAG-IO (.docx/.odt/.rtf/.txt read-write, .pdf export).",
+        "paths": [
+          "kb/20_page/210_file-io.md"
+        ],
+        "depends_on": [
+          "S31"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/210_file-io.md: (1) `head -n1 kb/20_page/210_file-io.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/210_file-io.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/210_file-io.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/210_file-io.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/210_file-io.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/210_file-io.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/210_file-io.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/210_file-io.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/210_file-io.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/210_file-io.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S33",
+        "action": "Write kb/20_page/200_ui-layout.md: features PAG-UI with ASCII wireframes for Main window, Ribbon, Paragraph dialog, Styles pane; [MVP] markers.",
+        "paths": [
+          "kb/20_page/200_ui-layout.md"
+        ],
+        "depends_on": [
+          "S32"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8",
+          "AC10"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/200_ui-layout.md: (1) `head -n1 kb/20_page/200_ui-layout.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/200_ui-layout.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/200_ui-layout.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/200_ui-layout.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/200_ui-layout.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/200_ui-layout.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/200_ui-layout.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/200_ui-layout.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/200_ui-layout.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/200_ui-layout.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S34",
+        "action": "Write kb/20_page/209_shortcuts.md: features PAG-KEY mapped to feature IDs.",
+        "paths": [
+          "kb/20_page/209_shortcuts.md"
+        ],
+        "depends_on": [
+          "S33"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/20_page/209_shortcuts.md: (1) `head -n1 kb/20_page/209_shortcuts.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/20_page/209_shortcuts.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/20_page/209_shortcuts.md` <= 800; (3) `grep -c '^## Sources' kb/20_page/209_shortcuts.md` prints 1 and `sed -n '/^## Sources/,$p' kb/20_page/209_shortcuts.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/20_page/209_shortcuts.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/20_page/209_shortcuts.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/20_page/209_shortcuts.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/20_page/209_shortcuts.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/20_page/209_shortcuts.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S35",
+        "action": "Write kb/30_deck/301_slides-and-layouts.md: features DCK-SLD.",
+        "paths": [
+          "kb/30_deck/301_slides-and-layouts.md"
+        ],
+        "depends_on": [
+          "S34"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/301_slides-and-layouts.md: (1) `head -n1 kb/30_deck/301_slides-and-layouts.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/301_slides-and-layouts.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/301_slides-and-layouts.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/301_slides-and-layouts.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/301_slides-and-layouts.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/301_slides-and-layouts.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/301_slides-and-layouts.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/301_slides-and-layouts.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/301_slides-and-layouts.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/301_slides-and-layouts.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S36",
+        "action": "Write kb/30_deck/302_masters-themes.md: features DCK-MST.",
+        "paths": [
+          "kb/30_deck/302_masters-themes.md"
+        ],
+        "depends_on": [
+          "S35"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/302_masters-themes.md: (1) `head -n1 kb/30_deck/302_masters-themes.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/302_masters-themes.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/302_masters-themes.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/302_masters-themes.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/302_masters-themes.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/302_masters-themes.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/302_masters-themes.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/302_masters-themes.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/302_masters-themes.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/302_masters-themes.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S37",
+        "action": "Write kb/30_deck/303_text-shapes-images.md: features DCK-OBJ.",
+        "paths": [
+          "kb/30_deck/303_text-shapes-images.md"
+        ],
+        "depends_on": [
+          "S36"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/303_text-shapes-images.md: (1) `head -n1 kb/30_deck/303_text-shapes-images.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/303_text-shapes-images.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/303_text-shapes-images.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/303_text-shapes-images.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/303_text-shapes-images.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/303_text-shapes-images.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/303_text-shapes-images.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/303_text-shapes-images.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/303_text-shapes-images.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/303_text-shapes-images.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S38",
+        "action": "Write kb/30_deck/304_tables-charts.md: features DCK-TBC.",
+        "paths": [
+          "kb/30_deck/304_tables-charts.md"
+        ],
+        "depends_on": [
+          "S37"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/304_tables-charts.md: (1) `head -n1 kb/30_deck/304_tables-charts.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/304_tables-charts.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/304_tables-charts.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/304_tables-charts.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/304_tables-charts.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/304_tables-charts.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/304_tables-charts.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/304_tables-charts.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/304_tables-charts.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/304_tables-charts.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S39",
+        "action": "Write kb/30_deck/305_transitions-animations.md: features DCK-ANI.",
+        "paths": [
+          "kb/30_deck/305_transitions-animations.md"
+        ],
+        "depends_on": [
+          "S38"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/305_transitions-animations.md: (1) `head -n1 kb/30_deck/305_transitions-animations.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/305_transitions-animations.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/305_transitions-animations.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/305_transitions-animations.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/305_transitions-animations.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/305_transitions-animations.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/305_transitions-animations.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/305_transitions-animations.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/305_transitions-animations.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/305_transitions-animations.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S40",
+        "action": "Write kb/30_deck/306_slideshow-presenter-view.md: features DCK-SHW.",
+        "paths": [
+          "kb/30_deck/306_slideshow-presenter-view.md"
+        ],
+        "depends_on": [
+          "S39"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/306_slideshow-presenter-view.md: (1) `head -n1 kb/30_deck/306_slideshow-presenter-view.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/306_slideshow-presenter-view.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/306_slideshow-presenter-view.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/306_slideshow-presenter-view.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/306_slideshow-presenter-view.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/306_slideshow-presenter-view.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/306_slideshow-presenter-view.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/306_slideshow-presenter-view.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/306_slideshow-presenter-view.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/306_slideshow-presenter-view.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S41",
+        "action": "Write kb/30_deck/308_file-io.md: features DCK-IO (.pptx/.odp read-write, .pdf export).",
+        "paths": [
+          "kb/30_deck/308_file-io.md"
+        ],
+        "depends_on": [
+          "S40"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/308_file-io.md: (1) `head -n1 kb/30_deck/308_file-io.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/308_file-io.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/308_file-io.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/308_file-io.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/308_file-io.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/308_file-io.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/308_file-io.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/308_file-io.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/308_file-io.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/308_file-io.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S42",
+        "action": "Write kb/30_deck/300_ui-layout.md: features DCK-UI with ASCII wireframes for Main window, Ribbon, Slide sorter, Presenter view; [MVP] markers.",
+        "paths": [
+          "kb/30_deck/300_ui-layout.md"
+        ],
+        "depends_on": [
+          "S41"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8",
+          "AC10"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/300_ui-layout.md: (1) `head -n1 kb/30_deck/300_ui-layout.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/300_ui-layout.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/300_ui-layout.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/300_ui-layout.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/300_ui-layout.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/300_ui-layout.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/300_ui-layout.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/300_ui-layout.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/300_ui-layout.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/300_ui-layout.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S43",
+        "action": "Write kb/30_deck/307_shortcuts.md: features DCK-KEY mapped to feature IDs.",
+        "paths": [
+          "kb/30_deck/307_shortcuts.md"
+        ],
+        "depends_on": [
+          "S42"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC3",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/30_deck/307_shortcuts.md: (1) `head -n1 kb/30_deck/307_shortcuts.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/30_deck/307_shortcuts.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/30_deck/307_shortcuts.md` <= 800; (3) `grep -c '^## Sources' kb/30_deck/307_shortcuts.md` prints 1 and `sed -n '/^## Sources/,$p' kb/30_deck/307_shortcuts.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/30_deck/307_shortcuts.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/30_deck/307_shortcuts.md` prints nothing. Plus FEATURE-CHECK: `grep -cE '^### (SHL|XCT|GRD|PAG|DCK)-[A-Z]{2,4}-[0-9]{3} — ' kb/30_deck/307_shortcuts.md` = N >= 1; each of the 8 field labels (User task, Behavior, UI location, Inputs/outputs, Edge cases, OOXML mapping, Tier, Depends on) counted by `grep -c '^- \\*\\*<label>:\\*\\*' kb/30_deck/307_shortcuts.md` equals N; `grep -cE '^- \\*\\*Tier:\\*\\* (MVP|V1|V2|OUT)' kb/30_deck/307_shortcuts.md` equals N; `grep -hoE '^### [A-Z]{3}-[A-Z]{2,4}-[0-9]{3}' kb -r | sort | uniq -d` prints nothing.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S44",
+        "action": "Write open questions OQ-NNN: the 8 mandatory topics plus every decision deferred by earlier files (grep 'see OQ-' and 'Planner note'); each with context, options, trade-offs, affected feature IDs, owner, status OPEN; no recommendation presented as decided.",
+        "paths": [
+          "kb/90_handoff/open-questions.md"
+        ],
+        "depends_on": [
+          "S43"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC6",
+          "AC7",
+          "AC8",
+          "AC9"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/90_handoff/open-questions.md: (1) `head -n1 kb/90_handoff/open-questions.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/90_handoff/open-questions.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/90_handoff/open-questions.md` <= 800; (3) `grep -c '^## Sources' kb/90_handoff/open-questions.md` prints 1 and `sed -n '/^## Sources/,$p' kb/90_handoff/open-questions.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/90_handoff/open-questions.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/90_handoff/open-questions.md` prints nothing. Plus AC9 check.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S45",
+        "action": "Write the single feature matrix table `| ID | Name | App | Tier | Depends on | File |`, one row per feature ID from every kb file, generated by reading the headings and Tier/Depends on fields (no new IDs).",
+        "paths": [
+          "kb/90_handoff/feature-matrix.md"
+        ],
+        "depends_on": [
+          "S44"
+        ],
+        "acceptance_refs": [
+          "AC3",
+          "AC4",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/90_handoff/feature-matrix.md: (1) `head -n1 kb/90_handoff/feature-matrix.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/90_handoff/feature-matrix.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/90_handoff/feature-matrix.md` <= 800; (3) `grep -c '^## Sources' kb/90_handoff/feature-matrix.md` prints 1 and `sed -n '/^## Sources/,$p' kb/90_handoff/feature-matrix.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/90_handoff/feature-matrix.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/90_handoff/feature-matrix.md` prints nothing. Plus MATRIX-COUNT-CHECK and MVP-CLOSURE-CHECK.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S46",
+        "action": "Write the master index: link to every kb file with one-line purpose, every feature ID grouped by file, tier counts per app, function counts per category.",
+        "paths": [
+          "kb/00_INDEX.md"
+        ],
+        "depends_on": [
+          "S45"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC7",
+          "AC8"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "STD-FILE-CHECK on kb/00_INDEX.md: (1) `head -n1 kb/00_INDEX.md` prints `---` and `awk 'NR>1&&/^---$/{exit} NR>1' kb/00_INDEX.md | grep -cE '^(id|title|app|tiers_present|related_files|sources_count):'` prints 6; (2) `wc -l < kb/00_INDEX.md` <= 800; (3) `grep -c '^## Sources' kb/00_INDEX.md` prints 1 and `sed -n '/^## Sources/,$p' kb/00_INDEX.md | grep -cE 'https?://'` equals front-matter sources_count and is >= 1; (4) `grep -nE '^```[A-Za-z]' kb/00_INDEX.md | grep -v '```text$'` prints nothing; (5) `grep -niE '\\b(we will use|stack: |implemented in (rust|c\\+\\+|electron|qt|python|java))' kb/00_INDEX.md` prints nothing. Plus TREE-CHECK and INDEX-CHECK.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      },
+      {
+        "id": "S47",
+        "action": "Reconcile: run every Global check in PLAN.md over the whole kb/; fix only cross-file inconsistencies the checks report (IDs, tiers, links, counts), re-run until clean or 5 correction cycles; write report and the final reply in the prompt's Expected response format.",
+        "paths": [
+          "kb",
+          "WORKFLOW_HANDOFFS/office-suite-kb"
+        ],
+        "depends_on": [
+          "S46"
+        ],
+        "acceptance_refs": [
+          "AC1",
+          "AC2",
+          "AC3",
+          "AC4",
+          "AC5",
+          "AC6",
+          "AC7",
+          "AC8",
+          "AC9",
+          "AC10",
+          "AC11"
+        ],
+        "verification": {
+          "kind": "command",
+          "instruction": "Run TREE-CHECK, INDEX-CHECK, FUNCTION-CHECK (all), TIER-CHECK, MVP-CLOSURE-CHECK, MATRIX-COUNT-CHECK, SOURCES-CHECK, NO-CODE-CHECK and the AC8/AC9/AC10 checks from PLAN.md § Global checks.",
+          "expected_result": "Every listed check prints the expected value; any deviation is FAIL for this step."
+        }
+      }
+    ]
+  },
+  "next_action": "Human reviews THINK.md/PLAN.md, answers H1-H4 and explicitly approves plan r1; Planner then creates plan.r1.approved.json; Executor starts at S00 in a fresh session."
+}

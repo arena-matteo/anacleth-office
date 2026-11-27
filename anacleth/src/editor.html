@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anacleth</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="vendor/prosemirror-view/prosemirror.css">
+  <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+  <!-- Unified toolbar: document, activity viewer (status), quick access -->
+  <header class="band toolbar">
+    <div class="tb-doc">
+      <span class="app-tile" id="app-tile" aria-hidden="true"></span>
+      <div class="tb-titles">
+        <span class="doc-name" id="doc-name"></span>
+        <span class="app-name" id="app-name"></span>
+      </div>
+    </div>
+    <div class="activity" role="status" aria-live="polite">
+      <span class="activity-app" id="activity-app"></span>
+      <span class="activity-sep" aria-hidden="true"></span>
+      <span id="status-left"></span>
+    </div>
+  </header>
+
+  <!-- Ribbon: tabs and groups (commands arrive in later milestones) -->
+  <nav class="ribbon" aria-label="Ribbon">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="groups" id="groups"></div>
+  </nav>
+
+  <!-- Workspace: one of the three app views is shown -->
+  <main class="workspace" id="workspace">
+
+    <!-- Scribe: the sheets of paper (layout.js) behind the text editor (ProseMirror) -->
+    <section class="view" data-view="scribe">
+      <div class="desk">
+        <div class="pages" id="scribe-pages">
+          <div class="sheets" id="scribe-sheets"></div>
+          <article class="page-text" id="scribe-page"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table: formula bar + grid -->
+    <section class="view" data-view="table">
+      <div class="formula-bar">
+        <span class="name-combo">
+          <input type="text" id="name-box" class="name-box" value="A1" aria-label="Name box" readonly>
+          <button type="button" class="name-arrow" id="name-arrow" aria-label="Names"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+        </span>
+        <button type="button" class="fx" id="fx-btn">fx</button>
+        <input type="text" id="formula" class="formula" aria-label="Formula">
+      </div>
+      <div class="grid-wrap"><table class="grid" id="grid"></table></div>
+      <div class="sheet-tabs" id="sheet-tabs" role="tablist"></div>
+    </section>
+
+    <!-- Slide: thumbnails, slide, notes -->
+    <section class="view" data-view="slide">
+      <aside class="thumbs">
+        <div class="thumb active"><span>1</span><div class="mini card"></div></div>
+      </aside>
+      <div class="stage">
+        <div class="slide card">
+          <h1 class="ph title" contenteditable="true" data-i18n-placeholder="slide.title.placeholder"></h1>
+          <p class="ph sub" contenteditable="true" data-i18n-placeholder="slide.sub.placeholder"></p>
+        </div>
+        <div class="notes card" contenteditable="true" data-i18n-placeholder="slide.notes.placeholder"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="status">
+    <span id="status-page" class="status-page"></span>
+    <span class="spacer"></span>
+    <span id="status-stats"></span>
+    <span id="status-right" class="muted"></span>
+  </footer>
+
+  <script type="module" src="js/editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "anacleth-office",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Anacleth Office: portable office suite (Scribe, Table, Slide)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.5"
+  }
+}

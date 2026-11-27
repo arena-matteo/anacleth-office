@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anacleth Office</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/launcher.css">
+</head>
+<body>
+  <!-- Welcome window: actions on the left, recent files on the right -->
+  <div class="welcome">
+    <section class="w-main">
+      <button id="btn-settings" class="icon-btn" data-i18n-title="settings.title" aria-label="Settings">
+        <img class="settings-icon" src="img/settings.png" alt="">
+      </button>
+      <header class="hero">
+        <img class="logo" src="img/icon.png" alt="">
+        <h1>Anacleth Office</h1>
+        <p class="muted" id="footer"></p>
+        <p class="tagline" data-i18n="suite.tagline"></p>
+      </header>
+
+      <!-- First start: choose the data folder (OQ-005) -->
+      <section id="setup" class="setup hidden">
+        <h2 data-i18n="setup.title"></h2>
+        <p data-i18n="setup.text"></p>
+        <label class="muted small" data-i18n="setup.default"></label>
+        <div class="path" id="setup-path"></div>
+        <p class="muted small hidden" id="setup-note" data-i18n="setup.note.user"></p>
+        <div class="row">
+          <button id="setup-browse" data-i18n="setup.browse"></button>
+          <span class="spacer"></span>
+          <button class="primary" id="setup-use" data-i18n="setup.use"></button>
+        </div>
+        <p class="error hidden" id="setup-error"></p>
+      </section>
+
+      <!-- App picker: one action per app -->
+      <main id="picker" class="hidden">
+        <div class="apps" role="list">
+          <button class="app" data-app="scribe" role="listitem">
+            <span class="tile" data-glyph="scribe"></span>
+            <span class="text"><span class="name" data-i18n="app.scribe"></span><span class="desc" data-i18n="app.scribe.desc"></span></span>
+          </button>
+          <button class="app" data-app="table" role="listitem">
+            <span class="tile" data-glyph="table"></span>
+            <span class="text"><span class="name" data-i18n="app.table"></span><span class="desc" data-i18n="app.table.desc"></span></span>
+          </button>
+          <button class="app" data-app="slide" role="listitem">
+            <span class="tile" data-glyph="slide"></span>
+            <span class="text"><span class="name" data-i18n="app.slide"></span><span class="desc" data-i18n="app.slide.desc"></span></span>
+          </button>
+        </div>
+        <p class="toast muted" id="toast" role="status" aria-live="polite"></p>
+      </main>
+    </section>
+
+    <!-- Recent files -->
+    <aside class="w-side" id="recent">
+      <h3 data-i18n="launcher.recent"></h3>
+      <ul id="recent-list"></ul>
+      <p class="empty muted" id="recent-empty" data-i18n="recent.none"></p>
+    </aside>
+  </div>
+
+  <!-- Settings -->
+  <div class="overlay hidden" id="settings">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <h2 id="settings-title" data-i18n="settings.title"></h2>
+      <label for="set-lang" data-i18n="settings.language"></label>
+      <select id="set-lang">
+        <option value="it">Italiano</option>
+        <option value="en">English</option>
+      </select>
+      <label for="set-region" data-i18n="settings.region"></label>
+      <select id="set-region">
+        <option value="" data-i18n="settings.region.auto"></option>
+        <option value="it" data-i18n="settings.region.it"></option>
+        <option value="en" data-i18n="settings.region.en"></option>
+      </select>
+      <p class="muted small" data-i18n="settings.region.hint"></p>
+      <label for="set-keymap" data-i18n="settings.keymap"></label>
+      <select id="set-keymap">
+        <option value="office" data-i18n="settings.keymap.office"></option>
+      </select>
+      <label data-i18n="settings.data"></label>
+      <div class="path" id="set-data"></div>
+      <p class="muted small" id="set-marker"></p>
+      <div class="row">
+        <button id="set-change" data-i18n="settings.change"></button>
+      </div>
+      <hr class="ink">
+      <label data-i18n="settings.files"></label>
+      <div class="row">
+        <label for="set-author" class="inline" data-i18n="settings.author"></label>
+        <input type="text" id="set-author" maxlength="120" style="flex:1">
+      </div>
+      <p class="muted small" id="set-author-hint"></p>
+      <div class="row">
+        <label for="set-recentmax" class="inline" data-i18n="settings.recentmax"></label>
+        <input type="number" id="set-recentmax" min="0" max="50" step="1">
+        <span class="muted small" data-i18n="settings.recentmax.hint"></span>
+      </div>
+      <div class="row">
+        <label class="inline check"><input type="checkbox" id="set-backup"> <span data-i18n="settings.backup"></span></label>
+      </div>
+      <hr class="ink">
+      <label for="set-loglevel" data-i18n="settings.log"></label>
+      <div class="row">
+        <select id="set-loglevel">
+          <option value="error" data-i18n="settings.log.error"></option>
+          <option value="warn" data-i18n="settings.log.warn"></option>
+          <option value="info" data-i18n="settings.log.info"></option>
+          <option value="debug" data-i18n="settings.log.debug"></option>
+          <option value="trace" data-i18n="settings.log.trace"></option>
+        </select>
+        <label for="set-logdays" class="inline" data-i18n="settings.log.keep"></label>
+        <input type="number" id="set-logdays" min="0" max="365" step="1">
+        <span class="spacer"></span>
+        <button id="set-openlogs" data-i18n="settings.log.open"></button>
+      </div>
+      <p class="muted small" data-i18n="settings.log.hint"></p>
+      <div class="row">
+        <span class="spacer"></span>
+        <button class="primary" id="set-close" data-i18n="settings.close"></button>
+      </div>
+    </section>
+  </div>
+
+
+  <script type="module" src="js/launcher.js"></script>
+</body>
+</html>

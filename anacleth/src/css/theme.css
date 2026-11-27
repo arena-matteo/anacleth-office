@@ -1,0 +1,200 @@
+/* Anacleth Office — shared light theme.
+   Visual language of a macOS developer tool (light appearance): a neutral window, white
+   content, hairline separators, small borderless toolbar items, segmented controls, sheets
+   and menus with soft shadows. Each app keeps its pastel colour (Scribe blue, Table green,
+   Slide orange) for its icon, selections and highlights. All artwork is original. */
+
+:root {
+  /* Surfaces */
+  --window: #ececec;          /* toolbar, title area */
+  --window-deep: #e3e3e3;
+  --sidebar: #f5f5f5;         /* bars and side panes */
+  --surface: #ffffff;         /* controls, content, menus */
+  --content: #ffffff;
+  --hover: rgba(0, 0, 0, 0.055);
+  --press: rgba(0, 0, 0, 0.1);
+
+  /* Separators */
+  --sep: rgba(0, 0, 0, 0.13);
+  --sep-soft: rgba(0, 0, 0, 0.07);
+  --control-edge: rgba(0, 0, 0, 0.16);
+  --gridline: #e4e4e6;
+
+  /* Labels (contrast on white: 15.9 / 5.1 / 3.4) */
+  --label: #1d1d1f;
+  --label-2: #6e6e73;
+  --label-3: #8a8a8e;
+  --icon: #5a5a5f;
+
+  /* App colours: pastel (icons, washes), strong (borders, selection; white text ≥ 4.5:1) */
+  --scribe: #7fb5e0;
+  --scribe-deep: #2f6fae;
+  --scribe-wash: rgba(127, 181, 224, 0.28);
+  --table: #93cc7e;
+  --table-deep: #3f7a2e;
+  --table-wash: rgba(147, 204, 126, 0.3);
+  --slide: #f3ae6e;
+  --slide-deep: #a85a1a;
+  --slide-wash: rgba(243, 174, 110, 0.3);
+
+  /* Accent of the current app (set by data-app on <body>) */
+  --accent: #a6a6ab;
+  --accent-deep: #5a5a5f;
+  --accent-wash: rgba(0, 0, 0, 0.08);
+  --focus: rgba(90, 90, 95, 0.45);
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Inter", "Cantarell",
+    "Segoe UI", "Noto Sans", sans-serif;
+  --font-serif: Georgia, "Iowan Old Style", "DejaVu Serif", "Noto Serif", serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+
+  --radius: 10px;
+  --radius-control: 6px;
+  --shadow-control: 0 0.5px 1px rgba(0, 0, 0, 0.12);
+  --shadow-panel: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-menu: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 10px 28px rgba(0, 0, 0, 0.18);
+  --shadow-sheet: 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 22px 60px rgba(0, 0, 0, 0.28);
+}
+
+body[data-app="scribe"] { --accent: var(--scribe); --accent-deep: var(--scribe-deep); --accent-wash: var(--scribe-wash); --focus: rgba(47, 111, 174, 0.45); }
+body[data-app="table"]  { --accent: var(--table);  --accent-deep: var(--table-deep);  --accent-wash: var(--table-wash);  --focus: rgba(63, 122, 46, 0.45); }
+body[data-app="slide"]  { --accent: var(--slide);  --accent-deep: var(--slide-deep);  --accent-wash: var(--slide-wash);  --focus: rgba(168, 90, 26, 0.45); }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--label);
+  background: var(--window);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* A panel: white, rounded, hairline edge */
+.card {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+}
+
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; }
+.serif { font-family: var(--font-serif); }
+
+/* Push buttons */
+button, .btn {
+  font: inherit;
+  color: var(--label);
+  background: var(--surface);
+  border: 0.5px solid var(--control-edge);
+  border-radius: var(--radius-control);
+  padding: 3px 12px;
+  min-height: 24px;
+  cursor: default;
+  box-shadow: var(--shadow-control);
+  transition: background-color 0.1s ease;
+}
+button:hover { background-color: #fafafa; }
+button:active { background-color: #e9e9eb; }
+button:disabled { color: var(--label-3); box-shadow: none; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+}
+button.primary {
+  color: #fff;
+  background: var(--accent-deep);
+  border-color: transparent;
+  font-weight: 500;
+}
+button.primary:hover { filter: brightness(1.06); }
+button.primary:active { filter: brightness(0.92); }
+
+select, input[type="text"], input[type="number"], input[type="search"], textarea {
+  font: inherit;
+  color: var(--label);
+  background: var(--surface);
+  border: 0.5px solid var(--control-edge);
+  border-radius: 5px;
+  padding: 3px 7px;
+  min-height: 24px;
+  box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.06);
+}
+/* Pop-up buttons drawn by us (the GTK theme of WebKitGTK clips the text of native ones) */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 26px 0 8px;
+  line-height: 22px;
+  box-shadow: var(--shadow-control);
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M2 5.5 5 2.5l3 3M2 8.5l3 3 3-3' fill='none' stroke='%235a5a5f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+select:disabled { color: var(--label-3); }
+select option { color: var(--label); background: var(--surface); }
+input::placeholder { color: var(--label-3); }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--accent-deep); }
+
+.muted { color: var(--label-2); }
+.hidden { display: none !important; }
+
+hr.ink {
+  border: none;
+  height: 0.5px;
+  background: var(--sep);
+  margin: 10px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Sheets (dialogs) over a lightly dimmed window */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.12);
+  display: grid;
+  place-items: center;
+}
+.dialog {
+  width: min(560px, 94vw);
+  padding: 20px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f6f6f6;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sheet);
+}
+.dialog h2 { margin: 0 0 6px; font-size: 15px; }
+.dialog label { margin-top: 8px; font-weight: 600; font-size: 12px; color: var(--label-2); }
+.dialog label.inline { margin: 0; font-weight: 400; font-size: 13px; color: var(--label); white-space: nowrap; }
+.dialog button { white-space: nowrap; }
+.dialog p { margin: 4px 0; }
+.dialog input[type="number"] { width: 70px; }
+.dialog .dialog-input { font-family: var(--font-mono); margin-top: 4px; }
+.dialog .choices { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.dialog .choices label { margin: 0; font-weight: 400; font-size: 13px; color: var(--label); display: flex; gap: 8px; align-items: center; }
+.row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.spacer { flex: 1; }
+.error { color: #c4302b; }
+.small { font-size: 11.5px; }
