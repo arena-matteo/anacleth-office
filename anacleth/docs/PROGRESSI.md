@@ -662,6 +662,47 @@ Limiti noti della 7g:
   restava sul titolo; serviva cliccare più volte). Ora il Ctrl+clic viene preso alla pressione
   del tasto del mouse (né il browser né l'editor spostano la selezione) e il collegamento è
   seguito al rilascio; anche clic ripetuti in fretta funzionano. AppImage delle 18:28.
+- Test 4 ancora non superato (dal log: il cursore arrivava sul titolo giusto ma la pagina non
+  scorreva). Dopo il Ctrl+clic Scribe fa scorrere da sé il foglio fino al titolo. AppImage delle
+  18:34.
+- Test 4 ancora non superato: il log dice che il foglio è sceso di 3864 px fino al titolo, ma
+  sullo schermo la vista non si muove. Nel codice dell'editor niente la riporta indietro, e il
+  riquadro di spostamento, che scorre allo stesso modo, funziona. Ora, per un secondo dopo il
+  Ctrl+clic, Scribe tiene la vista sul titolo: se qualcosa la sposta la rimette a posto (al
+  massimo due volte) e scrive nel log quando è successo, dov'erano la selezione e il focus. Se
+  scorri tu (rotellina, tasti, barra), la lascia stare. AppImage delle 19:06.
+- Prova delle 19:07 (AppImage delle 19:06): il primo Ctrl+clic («Le collezioni») ha
+  funzionato e la vista è rimasta sul titolo (nessuno spostamento nel secondo dopo). Il
+  secondo Ctrl+clic, su «Visitare il giardino», WebKit l'ha dato al paragrafo vuoto che chiude
+  il sommario (posizione 196, classe `pm-toc-last`), la riga sotto, dove non c'è nessun
+  collegamento: per questo non succedeva niente. Lo scorrimento non c'entra. Tasto destro ›
+  Apri collegamento funziona sempre. Nel file i due paragrafi sono normali (nessun margine
+  negativo); la causa della sovrapposizione non è ancora nota. Il log ora scrive, a ogni
+  Ctrl+pressione, l'altezza del clic, i bordi della riga colpita e di quella sopra, cosa trova
+  una nuova ricerca dell'elemento nello stesso punto e lo scorrimento del foglio. AppImage
+  delle 19:14.
+- Prova delle 19:21 (AppImage delle 19:14): non funziona neanche il primo Ctrl+clic. Nel log,
+  dopo «editor ready», non c'è nessuna riga dell'interfaccia (manca anche «ribbon fitted», che
+  di solito arriva mezzo secondo dopo): l'interfaccia sembra essersi bloccata subito, oppure le
+  righe non sono arrivate al core. Da capire per prima cosa.
+
+## Ripresa (appunto del 27/11/2026 sera)
+
+Lavoro sul branch `fix/scribe-toc-ctrl-click` (non ancora unito a `main`; la pull request si
+apre quando il test 4 passa). Da fare domani, in quest'ordine:
+
+1. Capire la sessione delle 19:21: riaprire `scribe-riferimenti.docx` con l'AppImage delle
+   19:14 e guardare se nel log arrivano le righe dell'interfaccia («ribbon fitted», «ctrl+press
+   in the window…»). Se non arrivano, cercare l'errore nelle righe aggiunte stasera in
+   `links.js` (spia sulla pressione del mouse) prima di tutto il resto.
+2. Con le righe nel log, rifare il test 4: Ctrl+clic su «Visitare il giardino», tornare su
+   con la rotellina **senza Ctrl** (con Ctrl cambia lo zoom), di nuovo Ctrl+clic, più volte.
+   Dalle misure (riga colpita e riga sopra, ricerca dell'elemento nello stesso punto) capire
+   perché WebKit assegna il clic alla riga sotto, e correggere la causa.
+3. Quando il test 4 passa: togliere o abbassare le righe di diagnosi non più utili, aprire
+   la pull request verso `main` e farla unire.
+4. Test 5–12 della 7h (qui sotto). Se passano tutti, la 7h è confermata e si passa allo
+   stage 7i (commenti e revisioni).
 
 ## Stage 7h — riferimenti: trova, navigazione, collegamenti, campi, sommario, note (da provare)
 

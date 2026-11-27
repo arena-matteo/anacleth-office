@@ -10,7 +10,7 @@
 import { Plugin, PluginKey, TextSelection } from "../../vendor/prosemirror-state/index.js";
 import { t } from "../i18n.js";
 import { logger } from "../log.js";
-import { revealPos } from "./layout.js";
+import { holdPos } from "./layout.js";
 import { allStyles, ensureStyle } from "./styles.js";
 
 const log = logger("scribe-links");
@@ -143,7 +143,7 @@ export async function followLink(href, view = viewOf()) {
       view.focus();
       const at = view.state.selection.from;
       requestAnimationFrame(() => {
-        const moved = revealPos(at);
+        const moved = holdPos(at, `link to ${name}`);
         log.debug(`went to ${name} (position ${at}, scrolled ${Math.round(moved)} px, ${Math.round(performance.now() - t0)} ms)`);
       });
     } else {
@@ -306,6 +306,26 @@ export function ensureBookmark(tr, pos, prefix) {
 export function linksPlugin() {
   return new Plugin({
     key,
+    // Diagnosis of 7h test 4: every Ctrl+press in the window, before anything can stop it,
+    // so the log shows whether a lost Ctrl+click ever reached the editor
+    view() {
+      const spy = (e) => {
+        if (e.button !== 0 || !(e.ctrlKey || e.metaKey)) return;
+        const tgt = e.target?.nodeType === 1 ? e.target : e.target?.parentElement;
+        // Where the press is against the boxes around it: the target, the paragraph above it
+        // and what a fresh hit test finds at the same point (a stale target shows up here)
+        const name = (n) => (n ? `${n.tagName.toLowerCase()}.${String(n.className || "-").replace(/\s+/g, ".")}` : "none");
+        const box = (n) => {
+          const r = n?.getBoundingClientRect?.();
+          return r ? `${Math.round(r.top)}–${Math.round(r.bottom)}` : "-";
+        };
+        const para = tgt?.closest?.("p, h1, h2, h3, h4, h5, h6, li");
+        const desk = document.querySelector(".desk");
+        log.debug(`ctrl+press in the window: clicks ${e.detail}, at y ${Math.round(e.clientY)}, on ${name(tgt)} ${box(tgt)}, paragraph above ${name(para?.previousElementSibling)} ${box(para?.previousElementSibling)}, hit test now ${name(document.elementFromPoint(e.clientX, e.clientY))}, desk scrolled ${Math.round(desk?.scrollTop ?? -1)} px`);
+      };
+      window.addEventListener("mousedown", spy, true);
+      return { destroy: () => window.removeEventListener("mousedown", spy, true) };
+    },
     props: {
       handleTextInput(view, from, _to, text) {
         if (/^[\s]$/.test(text)) autoLink(view, from);
@@ -324,6 +344,9 @@ export function linksPlugin() {
           if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return false;
           const at = view.posAtCoords({ left: e.clientX, top: e.clientY });
           const href = at && linkHrefAt(view.state.doc, at.pos, at.inside);
+          // 7h test 4: only the first Ctrl+click of a session was followed; say what each one hit
+          const tgt = e.target?.nodeType === 1 ? e.target : e.target?.parentElement;
+          log.debug(`ctrl+mousedown: clicks ${e.detail}, position ${at ? `${at.pos} (inside ${at.inside})` : "none"}, on ${tgt?.tagName.toLowerCase()}.${tgt?.className || "-"}, ${href ? "a link" : "no link"}`);
           if (!href) return false;
           e.preventDefault();
           const go = () => {

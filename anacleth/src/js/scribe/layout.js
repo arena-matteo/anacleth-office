@@ -1358,6 +1358,57 @@ export function revealPos(pos) {
   }
 }
 
+/**
+ * Shows document position `pos` and keeps it shown for a moment. In WebKitGTK the view came
+ * back to where it was right after following a link (7h test 4), although the desk had been
+ * scrolled and nothing in the editor scrolls it back. For a second this watches the desk:
+ * if it is pulled away while the cursor is still at `pos` it is put back (twice at most), and
+ * each pull is logged with the selection and the focus, so the cause can be read in the log.
+ * Scrolling by the user (wheel, keys, scroll bar) ends the watch. Returns the first scroll.
+ */
+export function holdPos(pos, label) {
+  if (!view || !host) return 0;
+  const desk = host.desk;
+  const moved = revealPos(pos);
+  const want = desk.scrollTop;
+  const t0 = performance.now();
+  let puts = 0;
+  let done = false;
+  const stop = () => {
+    if (done) return;
+    done = true;
+    desk.removeEventListener("scroll", onScroll);
+    for (const ev of ["wheel", "keydown", "pointerdown"]) desk.removeEventListener(ev, stop, true);
+  };
+  const domPos = () => {
+    const s = document.getSelection();
+    if (!s?.anchorNode || !view.dom.contains(s.anchorNode)) return "outside the text";
+    try {
+      return String(view.posAtDOM(s.anchorNode, s.anchorOffset));
+    } catch {
+      return "unknown";
+    }
+  };
+  function onScroll() {
+    const now = desk.scrollTop;
+    if (Math.abs(now - want) < 2) return;
+    const sel = view.state.selection.from;
+    const focus = document.activeElement === view.dom ? "editor" : document.activeElement?.tagName.toLowerCase() || "none";
+    log.info(`${label}: view pulled from ${Math.round(want)} to ${Math.round(now)} px after ${Math.round(performance.now() - t0)} ms (selection ${sel}, DOM selection ${domPos()}, focus ${focus})`);
+    if (sel === pos && puts < 2) {
+      puts += 1;
+      desk.scrollTop = want;
+    }
+  }
+  desk.addEventListener("scroll", onScroll);
+  for (const ev of ["wheel", "keydown", "pointerdown"]) desk.addEventListener(ev, stop, true);
+  setTimeout(() => {
+    if (!done) log.debug(`${label}: view at ${Math.round(desk.scrollTop)} px after 1 s (wanted ${Math.round(want)}, put back ${puts} time(s))`);
+    stop();
+  }, 1000);
+  return moved;
+}
+
 export const onLayout = (fn) => listeners.push(fn);
 let once = [];
 /** Runs `fn` once, after the next layout. */
