@@ -1,5 +1,9 @@
 # Anacleth Office
 
+> **Lavori in corso (work in progress).** Il programma è in sviluppo: funzioni e formati possono
+> cambiare, e non c'è ancora una versione da scaricare. Tieni sempre una copia dei documenti
+> importanti prima di aprirli con Anacleth. Lo stato di ogni parte è in [Stato](#stato).
+
 Suite da ufficio portatile, desktop, con tre applicazioni:
 
 - **Anacleth Scribe**: documenti (`.docx`, `.txt`)
@@ -52,3 +56,12 @@ Il dettaglio aggiornato è in `anacleth/docs/PROGRESSI.md`.
 
 Un branch per attività, pull request verso `main`, nessun commit diretto su `main`.
 Le regole complete sono in `CLAUDE.md`.
+
+Il repository è pubblico dal 2026-12-16: niente password, dati personali o documenti reali nei
+commit, nemmeno tra i file di esempio.
+
+## Licenza
+
+Non ancora definita. Fino ad allora: tutti i diritti riservati. Il codice si può leggere, ma non è
+concesso riusarlo o ridistribuirlo. Le librerie in `anacleth/src/vendor/` mantengono le proprie
+licenze MIT.
